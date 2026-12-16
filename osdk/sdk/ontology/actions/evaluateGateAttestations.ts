@@ -11,10 +11,28 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace evaluateGateAttestations {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    attestationType: {
-      displayName: 'AttestationType';
+    attestationDigest: {
+      displayName: 'AttestationDigest';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    attestedAt: {
+      displayName: 'AttestedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    attestedByDid: {
+      displayName: 'AttestedByDid';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -41,11 +59,17 @@ export namespace evaluateGateAttestations {
       nullable: false;
       type: 'string';
     };
-    expiresAt: {
-      displayName: 'ExpiresAt';
+    gateId: {
+      displayName: 'GateId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    gateSatisfied: {
+      displayName: 'GateSatisfied';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -53,22 +77,16 @@ export namespace evaluateGateAttestations {
       nullable: false;
       type: 'string';
     };
-    isSatisfied: {
-      displayName: 'IsSatisfied';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    issuedAt: {
-      displayName: 'IssuedAt';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    issuerDid: {
-      displayName: 'IssuerDid';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,10 +104,16 @@ export namespace evaluateGateAttestations {
   };
 
   /**
-   * Evaluates whether a set of gate attestations are satisfied, determining whether a cell-plan can proceed to :ready status.
+   * Verifies gate attestation digests and satisfaction status to determine whether a cell plan may proceed.
    */
   export interface Params {
-    readonly attestationType: ActionParam.PrimitiveType<'string'>;
+    readonly attestationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly attestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly attestedByDid: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,15 +123,15 @@ export namespace evaluateGateAttestations {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly expiresAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly gateId: ActionParam.PrimitiveType<'string'>;
+
+    readonly gateSatisfied?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSatisfied?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly issuerDid: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace evaluateGateAttestations {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Evaluates whether a set of gate attestations are satisfied, determining whether a cell-plan can proceed to :ready status.
+     * Verifies gate attestation digests and satisfaction status to determine whether a cell plan may proceed.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: evaluateGateAttestations.Params,
@@ -132,29 +156,32 @@ export namespace evaluateGateAttestations {
 }
 
 /**
- * Evaluates whether a set of gate attestations are satisfied, determining whether a cell-plan can proceed to :ready status.
+ * Verifies gate attestation digests and satisfaction status to determine whether a cell plan may proceed.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} attestationType
+ * @param {ActionParam.PrimitiveType<"string">} attestationDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} [attestedAt]
+ * @param {ActionParam.PrimitiveType<"string">} attestedByDid
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [expiresAt]
+ * @param {ActionParam.PrimitiveType<"string">} gateId
+ * @param {ActionParam.PrimitiveType<"boolean">} [gateSatisfied]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isSatisfied]
- * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
- * @param {ActionParam.PrimitiveType<"string">} issuerDid
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface evaluateGateAttestations extends ActionDefinition<evaluateGateAttestations.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'evaluateGateAttestations';
-    description: 'Evaluates whether a set of gate attestations are satisfied, determining whether a cell-plan can proceed to :ready status.';
+    description: 'Verifies gate attestation digests and satisfaction status to determine whether a cell plan may proceed.';
     displayName: 'Evaluate Gate Attestations';
     modifiedEntities: {
       GateAttestation: {

@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace computeCellPlan {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    cellId: {
+      displayName: 'CellId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    effectDescriptionCount: {
-      displayName: 'EffectDescriptionCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,26 +53,32 @@ export namespace computeCellPlan {
       nullable: false;
       type: 'string';
     };
-    hazardousAreaCount: {
-      displayName: 'HazardousAreaCount';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
-    isExecutable: {
-      displayName: 'IsExecutable';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    plannedAt: {
-      displayName: 'PlannedAt';
+    plannedAreaHectares: {
+      displayName: 'PlannedAreaHectares';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'double';
     };
     planStatus: {
       displayName: 'PlanStatus';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sweepSequence: {
+      displayName: 'SweepSequence';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,12 +98,14 @@ export namespace computeCellPlan {
   };
 
   /**
-   * Invokes the pure murakumo.cljc planning boundary to produce a :blocked or :ready cell-plan with :mst/put-record effect descriptions.
+   * Evaluates gate attestations and jurisdiction instruments to produce a cell plan with blocked or ready status and effect descriptions.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly effectDescriptionCount: ActionParam.PrimitiveType<'integer'>;
+    readonly cellId: ActionParam.PrimitiveType<'string'>;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +115,15 @@ export namespace computeCellPlan {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hazardousAreaCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly isExecutable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly plannedAreaHectares: ActionParam.PrimitiveType<'double'>;
 
-    readonly plannedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly planStatus?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly planStatus: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sweepSequence: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace computeCellPlan {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Invokes the pure murakumo.cljc planning boundary to produce a :blocked or :ready cell-plan with :mst/put-record effect descriptions.
+     * Evaluates gate attestations and jurisdiction instruments to produce a cell plan with blocked or ready status and effect descriptions.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: computeCellPlan.Params,
@@ -132,29 +148,31 @@ export namespace computeCellPlan {
 }
 
 /**
- * Invokes the pure murakumo.cljc planning boundary to produce a :blocked or :ready cell-plan with :mst/put-record effect descriptions.
+ * Evaluates gate attestations and jurisdiction instruments to produce a cell plan with blocked or ready status and effect descriptions.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} cellId
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} effectDescriptionCount
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} [hazardousAreaCount]
- * @param {ActionParam.PrimitiveType<"boolean">} [isExecutable]
- * @param {ActionParam.PrimitiveType<"timestamp">} plannedAt
- * @param {ActionParam.PrimitiveType<"string">} planStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"double">} plannedAreaHectares
+ * @param {ActionParam.PrimitiveType<"string">} [planStatus]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sweepSequence
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface computeCellPlan extends ActionDefinition<computeCellPlan.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'computeCellPlan';
-    description: 'Invokes the pure murakumo.cljc planning boundary to produce a :blocked or :ready cell-plan with :mst/put-record effect descriptions.';
+    description: 'Evaluates gate attestations and jurisdiction instruments to produce a cell plan with blocked or ready status and effect descriptions.';
     displayName: 'Compute Cell Plan';
     modifiedEntities: {
       CellPlan: {

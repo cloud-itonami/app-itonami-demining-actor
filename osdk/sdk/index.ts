@@ -15,8 +15,10 @@ export {
   CellPlan,
   DidComposition,
   GateAttestation,
+  RepositoryAnchor,
   HazardousAreaRecord,
   JurisdictionInstrument,
+  SekaiShushuDomain,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

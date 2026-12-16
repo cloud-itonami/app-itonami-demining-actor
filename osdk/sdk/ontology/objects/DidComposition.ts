@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ActorManifest } from './ActorManifest.js';
-import type { GateAttestation } from './GateAttestation.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,14 +17,17 @@ import type {
 
 export namespace DidComposition {
   export type PropertyKeys =
-    | 'compositionTimestamp'
+    | 'canonicalTargetId'
+    | 'composedAt'
+    | 'compositionValid'
     | 'createdAt'
     | 'didValue'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRevoked'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'serviceEndpointCount'
     | 'updatedAt'
     | 'validationDigest'
@@ -33,16 +35,27 @@ export namespace DidComposition {
 
   export interface Links {
     readonly actorManifest: $SingleLinkAccessor<ActorManifest>;
-    readonly verifications: GateAttestation.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompositionTimestamp'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly compositionTimestamp: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ComposedAt'
+     */
+    readonly composedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompositionValid'
+     */
+    readonly compositionValid: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -82,9 +95,15 @@ export namespace DidComposition {
     /**
      *   property status: active
      *
-     *   display name: 'IsRevoked'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isRevoked: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface DidComposition extends $ObjectTypeDefinition {
     strictProps: DidComposition.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DidComposition';
-    description: "A Decentralized Identifier composition record stored in .well-known/did.json, establishing the actor's cryptographic identity.";
+    description: 'A decentralized identifier composition record containing verification methods and service endpoints for the actor.';
     displayName: 'DID Composition';
     icon: {
       type: 'blueprint';
@@ -148,14 +167,13 @@ export interface DidComposition extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       actorManifest: $ObjectMetadata.Link<ActorManifest, false>;
-      verifications: $ObjectMetadata.Link<GateAttestation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +182,21 @@ export interface DidComposition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompositionTimestamp'
+       *   display name: 'CanonicalTargetId'
        */
-      compositionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ComposedAt'
+       */
+      composedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompositionValid'
+       */
+      compositionValid: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,9 +236,15 @@ export interface DidComposition extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRevoked'
+       *   display name: 'OntologyVerificationState'
        */
-      isRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-demining-actor")
   (:iri-base "https://itonami.cloud/ns/demining-actor-hma#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :demining-actor-hma/ActorManifest
     (:extends [:kotoba/Resource])
-    (:implements [:demining-actor-hma/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :demining-actor-hma/entityId)
-    (:required [:demining-actor-hma/entityId :demining-actor-hma/manifestUri :demining-actor-hma/actorLabel :demining-actor-hma/manifestVersion :demining-actor-hma/isActive])
-    (:invariant "An ActorManifest must have exactly one DidComposition and must not reference any executable transport layer.")
-    (:meaning "Establishes the separation between planning and execution; the actor identity is defined but no side effects are produced."))
-
-  (class :demining-actor-hma/DidComposition
-    (:extends [:kotoba/Resource])
-    (:implements [:demining-actor-hma/DomainGovernedArtifact])
-    (:primary-key :demining-actor-hma/entityId)
-    (:required [:demining-actor-hma/entityId :demining-actor-hma/didValue :demining-actor-hma/verificationMethodCount :demining-actor-hma/serviceEndpointCount :demining-actor-hma/compositionTimestamp :demining-actor-hma/isRevoked])
-    (:invariant "A CellPlan with planStatus :ready must have at least one satisfied GateAttestation linked via gateAttestationGatesCellPlan.")
-    (:meaning "The planning output is a value, not an effect; cell-plan returns :blocked or :ready with effect descriptions only."))
-
-  (class :demining-actor-hma/GateAttestation
-    (:extends [:kotoba/Resource])
-    (:implements [:demining-actor-hma/DomainGovernedArtifact])
-    (:primary-key :demining-actor-hma/entityId)
-    (:required [:demining-actor-hma/entityId :demining-actor-hma/attestationType :demining-actor-hma/issuerDid :demining-actor-hma/issuedAt :demining-actor-hma/expiresAt :demining-actor-hma/isSatisfied])
-    (:invariant "A GateAttestation with isSatisfied false must block any associated CellPlan from reaching :ready status.")
-    (:meaning "Gate attestations serve as preconditions; no cell-plan may be produced without all required attestations being satisfied."))
+    (:required [:demining-actor-hma/entityId :demining-actor-hma/actorDid :demining-actor-hma/manifestVersion :demining-actor-hma/operationalScope :demining-actor-hma/registeredAt :demining-actor-hma/manifestActive])
+    (:invariant "actorManifest.manifestActive == true implies exists didComposition where didComposition.compositionValid == true and exists jurisdictionInst")
+    (:meaning "Enforces that every ActorManifest must be linked to exactly one valid DidComposition and at least one ratified JurisdictionInstrument before"))
 
   (class :demining-actor-hma/CellPlan
     (:extends [:kotoba/Resource])
-    (:implements [:demining-actor-hma/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :demining-actor-hma/entityId)
-    (:required [:demining-actor-hma/entityId :demining-actor-hma/planStatus :demining-actor-hma/effectDescriptionCount :demining-actor-hma/plannedAt :demining-actor-hma/isExecutable :demining-actor-hma/hazardousAreaCount])
-    (:invariant "A HazardousAreaRecord must be linked to at least one JurisdictionInstrument with isInForce true.")
-    (:meaning "Hazardous area records are governed by jurisdiction instruments ensuring legal compliance across 31 jurisdictions."))
+    (:required [:demining-actor-hma/entityId :demining-actor-hma/cellId :demining-actor-hma/plannedAreaHectares :demining-actor-hma/sweepSequence :demining-actor-hma/planStatus])
+    (:invariant "cellPlan.planStatus == 'ready' implies forall gateAttestation in cellPlan.requiredAttestations: gateAttestation.gateSatisfied == true")
+    (:meaning "Guarantees that a CellPlan cannot transition to ready status unless all required GateAttestations are satisfied."))
 
   (class :demining-actor-hma/HazardousAreaRecord
     (:extends [:kotoba/Resource])
-    (:implements [:demining-actor-hma/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :demining-actor-hma/entityId)
-    (:required [:demining-actor-hma/entityId :demining-actor-hma/areaCode :demining-actor-hma/latitude :demining-actor-hma/longitude :demining-actor-hma/riskLevel :demining-actor-hma/surveyedAt])
-    (:invariant "A GateAttestation's issuerDid must correspond to a DidComposition with isRevoked false.")
-    (:meaning "DID compositions provide the cryptographic trust chain for verifying gate attestations issued by other actors."))
+    (:required [:demining-actor-hma/entityId :demining-actor-hma/areaCode :demining-actor-hma/contaminationType :demining-actor-hma/estimatedMines :demining-actor-hma/clearedAt :demining-actor-hma/isCleared])
+    (:invariant "hazardousAreaRecord.isCleared == true implies exists cellPlan where cellPlan.planStatus == 'ready' and cellPlanIdentifiesHazardousArea links")
+    (:meaning "Ensures that a HazardousAreaRecord cannot be marked cleared without a completed cell plan covering the area."))
+
+  (class :demining-actor-hma/GateAttestation
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :demining-actor-hma/entityId)
+    (:required [:demining-actor-hma/entityId :demining-actor-hma/gateId :demining-actor-hma/attestedByDid :demining-actor-hma/attestationDigest :demining-actor-hma/attestedAt :demining-actor-hma/gateSatisfied])
+    (:invariant "actorManifest.manifestActive == true implies forall jurisdictionInstrument in jurisdictionInstrumentGovernsActorManifest: jurisdictionInstru")
+    (:meaning "Prevents any ActorManifest from being active under an unratified jurisdiction instrument."))
 
   (class :demining-actor-hma/JurisdictionInstrument
     (:extends [:kotoba/Resource])
-    (:implements [:demining-actor-hma/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :demining-actor-hma/entityId)
-    (:required [:demining-actor-hma/entityId :demining-actor-hma/instrumentName :demining-actor-hma/jurisdictionCode :demining-actor-hma/ratifiedAt :demining-actor-hma/isInForce :demining-actor-hma/crosswalkRef])
+    (:required [:demining-actor-hma/entityId :demining-actor-hma/instrumentCode :demining-actor-hma/jurisdictionName :demining-actor-hma/ratifiedAt :demining-actor-hma/isRatified :demining-actor-hma/effectiveFrom])
+    (:invariant "didComposition.compositionValid == true implies didComposition.verificationMethodCount >= 1")
+    (:meaning "Requires that a DID composition must have at least one verification method and pass validation before being bound to an actor manifest."))
+
+  (class :demining-actor-hma/DidComposition
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :demining-actor-hma/entityId)
+    (:required [:demining-actor-hma/entityId :demining-actor-hma/didValue :demining-actor-hma/verificationMethodCount :demining-actor-hma/serviceEndpointCount :demining-actor-hma/composedAt :demining-actor-hma/compositionValid])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A legal instrument or treaty reference governing mine action in a specific jurisdiction."))
+    (:meaning "A decentralized identifier composition record containing verification methods and service endpoints for the actor."))
 
-  (relation :demining-actor-hma/actorManifestHasDidComposition
+  (relation :demining-actor-hma/actorManifestHasCellPlan
     (:from :demining-actor-hma/ActorManifest)
-    (:to :demining-actor-hma/DidComposition)
-    (:foreign-key :demining-actor-hma/entityId))
-
-  (relation :demining-actor-hma/gateAttestationGatesCellPlan
-    (:from :demining-actor-hma/GateAttestation)
     (:to :demining-actor-hma/CellPlan)
     (:foreign-key :demining-actor-hma/entityId))
 
-  (relation :demining-actor-hma/cellPlanProducesHazardousAreaRecord
+  (relation :demining-actor-hma/cellPlanRequiresGateAttestation
+    (:from :demining-actor-hma/CellPlan)
+    (:to :demining-actor-hma/GateAttestation)
+    (:foreign-key :demining-actor-hma/entityId))
+
+  (relation :demining-actor-hma/cellPlanIdentifiesHazardousArea
     (:from :demining-actor-hma/CellPlan)
     (:to :demining-actor-hma/HazardousAreaRecord)
     (:foreign-key :demining-actor-hma/entityId))
 
-  (relation :demining-actor-hma/hazardousAreaRecordGovernedByInstrument
-    (:from :demining-actor-hma/HazardousAreaRecord)
-    (:to :demining-actor-hma/JurisdictionInstrument)
+  (relation :demining-actor-hma/jurisdictionInstrumentGovernsActorManifest
+    (:from :demining-actor-hma/JurisdictionInstrument)
+    (:to :demining-actor-hma/ActorManifest)
     (:foreign-key :demining-actor-hma/entityId))
 
-  (relation :demining-actor-hma/didCompositionVerifiesGateAttestation
-    (:from :demining-actor-hma/DidComposition)
-    (:to :demining-actor-hma/GateAttestation)
+  (relation :demining-actor-hma/actorManifestComposesDid
+    (:from :demining-actor-hma/ActorManifest)
+    (:to :demining-actor-hma/DidComposition)
     (:foreign-key :demining-actor-hma/entityId))
+
+  (cross-relation :demining-actor-hma/deminingActorHmaToRepositoryAnchor
+    (:from :demining-actor-hma/ActorManifest)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :demining-actor-hma/repositoryAnchorId))
+
+  (cross-relation :demining-actor-hma/deminingActorHmaToCanonicalParent
+    (:from :demining-actor-hma/ActorManifest)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :demining-actor-hma/canonicalTargetId))
 
   (action :demining-actor-hma/register-actor-identity
     (:target :demining-actor-hma/ActorManifest)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new actor manifest with its DID composition, establishing the actor's cryptographic identity for the demining-actor boundary."))
-
-  (action :demining-actor-hma/evaluate-gate-attestations
-    (:target :demining-actor-hma/GateAttestation)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Evaluates whether a set of gate attestations are satisfied, determining whether a cell-plan can proceed to :ready status."))
+    (:meaning "Registers a new demining actor identity by creating an ActorManifest linked to a DID composition and jurisdiction instrument."))
 
   (action :demining-actor-hma/compute-cell-plan
     (:target :demining-actor-hma/CellPlan)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Invokes the pure murakumo.cljc planning boundary to produce a :blocked or :ready cell-plan with :mst/put-record effect descriptions."))
+    (:meaning "Evaluates gate attestations and jurisdiction instruments to produce a cell plan with blocked or ready status and effect descriptions."))
 
   (action :demining-actor-hma/classify-hazardous-area
     (:target :demining-actor-hma/HazardousAreaRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates or updates a hazardous area record with risk level classification and geospatial coordinates."))
+    (:meaning "Creates or updates a hazardous area record with contamination classification and estimated mine count."))
+
+  (action :demining-actor-hma/evaluate-gate-attestations
+    (:target :demining-actor-hma/GateAttestation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Verifies gate attestation digests and satisfaction status to determine whether a cell plan may proceed."))
 
   (action :demining-actor-hma/ratify-jurisdiction-instrument
     (:target :demining-actor-hma/JurisdictionInstrument)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records a new jurisdiction instrument or updates its in-force status for a given jurisdiction."))
+    (:meaning "Marks a jurisdiction instrument as ratified, enabling actor manifests to be governed under its authority."))
 
 )

@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerActorIdentity {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actorLabel: {
-      displayName: 'ActorLabel';
+    actorDid: {
+      displayName: 'ActorDid';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -47,22 +53,40 @@ export namespace registerActorIdentity {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    manifestActive: {
+      displayName: 'ManifestActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
-    };
-    manifestUri: {
-      displayName: 'ManifestUri';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     manifestVersion: {
       displayName: 'ManifestVersion';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    operationalScope: {
+      displayName: 'OperationalScope';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,10 +104,12 @@ export namespace registerActorIdentity {
   };
 
   /**
-   * Registers a new actor manifest with its DID composition, establishing the actor's cryptographic identity for the demining-actor boundary.
+   * Registers a new demining actor identity by creating an ActorManifest linked to a DID composition and jurisdiction instrument.
    */
   export interface Params {
-    readonly actorLabel: ActionParam.PrimitiveType<'string'>;
+    readonly actorDid: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,11 +121,17 @@ export namespace registerActorIdentity {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly manifestUri: ActionParam.PrimitiveType<'string'>;
+    readonly manifestActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly manifestVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly operationalScope: ActionParam.PrimitiveType<'string'>;
+
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace registerActorIdentity {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new actor manifest with its DID composition, establishing the actor's cryptographic identity for the demining-actor boundary.
+     * Registers a new demining actor identity by creating an ActorManifest linked to a DID composition and jurisdiction instrument.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerActorIdentity.Params,
@@ -124,28 +156,32 @@ export namespace registerActorIdentity {
 }
 
 /**
- * Registers a new actor manifest with its DID composition, establishing the actor's cryptographic identity for the demining-actor boundary.
+ * Registers a new demining actor identity by creating an ActorManifest linked to a DID composition and jurisdiction instrument.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} actorLabel
+ * @param {ActionParam.PrimitiveType<"string">} actorDid
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} manifestUri
+ * @param {ActionParam.PrimitiveType<"boolean">} [manifestActive]
  * @param {ActionParam.PrimitiveType<"string">} manifestVersion
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} operationalScope
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerActorIdentity extends ActionDefinition<registerActorIdentity.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerActorIdentity';
-    description: "Registers a new actor manifest with its DID composition, establishing the actor's cryptographic identity for the demining-actor boundary.";
+    description: 'Registers a new demining actor identity by creating an ActorManifest linked to a DID composition and jurisdiction instrument.';
     displayName: 'Register Actor Identity';
     modifiedEntities: {
       ActorManifest: {
