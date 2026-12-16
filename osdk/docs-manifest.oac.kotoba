@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-demining-actor
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.deminingactorhma.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-demining-actor")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 1454)
+    (:md/sha256 "f5cff4b095a35ea505dcf9956560ebd3b0b8598abc7b9e2cc43542beda32ea34"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 4566)
+    (:md/sha256 "321ea047fac98d8c98c11ac06726eb2577bd0d5bb021119abf415fc77c43c0f9"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/operator-quickstart.md")
+    (:md/role :doc)
+    (:md/bytes 6982)
+    (:md/sha256 "dcf8ff0b70657ea986ff1d7b112184a5acc30d05eac9412318bbfa62bbe24dfb"))
+
+)

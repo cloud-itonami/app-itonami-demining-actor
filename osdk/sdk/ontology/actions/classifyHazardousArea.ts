@@ -17,6 +17,24 @@ export namespace classifyHazardousArea {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    clearedAt: {
+      displayName: 'ClearedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    contaminationType: {
+      displayName: 'ContaminationType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,6 +53,12 @@ export namespace classifyHazardousArea {
       nullable: false;
       type: 'string';
     };
+    estimatedMines: {
+      displayName: 'EstimatedMines';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,29 +71,23 @@ export namespace classifyHazardousArea {
       nullable: false;
       type: 'string';
     };
-    latitude: {
-      displayName: 'Latitude';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    longitude: {
-      displayName: 'Longitude';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    riskLevel: {
-      displayName: 'RiskLevel';
+    isCleared: {
+      displayName: 'IsCleared';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'boolean';
     };
-    surveyedAt: {
-      displayName: 'SurveyedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +104,16 @@ export namespace classifyHazardousArea {
   };
 
   /**
-   * Creates or updates a hazardous area record with risk level classification and geospatial coordinates.
+   * Creates or updates a hazardous area record with contamination classification and estimated mine count.
    */
   export interface Params {
     readonly areaCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly clearedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly contaminationType: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,17 +121,17 @@ export namespace classifyHazardousArea {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly estimatedMines: ActionParam.PrimitiveType<'integer'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly latitude: ActionParam.PrimitiveType<'double'>;
+    readonly isCleared?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly longitude: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly riskLevel?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly surveyedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace classifyHazardousArea {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates or updates a hazardous area record with risk level classification and geospatial coordinates.
+     * Creates or updates a hazardous area record with contamination classification and estimated mine count.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: classifyHazardousArea.Params,
@@ -132,29 +156,32 @@ export namespace classifyHazardousArea {
 }
 
 /**
- * Creates or updates a hazardous area record with risk level classification and geospatial coordinates.
+ * Creates or updates a hazardous area record with contamination classification and estimated mine count.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} areaCode
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [clearedAt]
+ * @param {ActionParam.PrimitiveType<"string">} contaminationType
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"integer">} estimatedMines
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} latitude
- * @param {ActionParam.PrimitiveType<"double">} longitude
- * @param {ActionParam.PrimitiveType<"integer">} [riskLevel]
- * @param {ActionParam.PrimitiveType<"timestamp">} [surveyedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCleared]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface classifyHazardousArea extends ActionDefinition<classifyHazardousArea.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'classifyHazardousArea';
-    description: 'Creates or updates a hazardous area record with risk level classification and geospatial coordinates.';
+    description: 'Creates or updates a hazardous area record with contamination classification and estimated mine count.';
     displayName: 'Classify Hazardous Area';
     modifiedEntities: {
       HazardousAreaRecord: {

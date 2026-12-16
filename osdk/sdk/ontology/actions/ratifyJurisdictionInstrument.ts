@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ratifyJurisdictionInstrument {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    crosswalkRef: {
-      displayName: 'CrosswalkRef';
+    effectiveFrom: {
+      displayName: 'EffectiveFrom';
       multiplicity: false;
       nullable: true;
-      type: 'string';
+      type: 'timestamp';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,22 +53,28 @@ export namespace ratifyJurisdictionInstrument {
       nullable: false;
       type: 'string';
     };
-    instrumentName: {
-      displayName: 'InstrumentName';
+    instrumentCode: {
+      displayName: 'InstrumentCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isInForce: {
-      displayName: 'IsInForce';
+    isRatified: {
+      displayName: 'IsRatified';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    jurisdictionCode: {
-      displayName: 'JurisdictionCode';
+    jurisdictionName: {
+      displayName: 'JurisdictionName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     ratifiedAt: {
@@ -70,6 +82,12 @@ export namespace ratifyJurisdictionInstrument {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +104,14 @@ export namespace ratifyJurisdictionInstrument {
   };
 
   /**
-   * Records a new jurisdiction instrument or updates its in-force status for a given jurisdiction.
+   * Marks a jurisdiction instrument as ratified, enabling actor manifests to be governed under its authority.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly crosswalkRef?: ActionParam.PrimitiveType<'string'> | null;
+    readonly effectiveFrom?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,13 +121,17 @@ export namespace ratifyJurisdictionInstrument {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly instrumentName: ActionParam.PrimitiveType<'string'>;
+    readonly instrumentCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly isInForce?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isRatified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly jurisdictionCode: ActionParam.PrimitiveType<'string'>;
+    readonly jurisdictionName: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly ratifiedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace ratifyJurisdictionInstrument {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a new jurisdiction instrument or updates its in-force status for a given jurisdiction.
+     * Marks a jurisdiction instrument as ratified, enabling actor manifests to be governed under its authority.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ratifyJurisdictionInstrument.Params,
@@ -132,29 +156,32 @@ export namespace ratifyJurisdictionInstrument {
 }
 
 /**
- * Records a new jurisdiction instrument or updates its in-force status for a given jurisdiction.
+ * Marks a jurisdiction instrument as ratified, enabling actor manifests to be governed under its authority.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [crosswalkRef]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [effectiveFrom]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} instrumentName
- * @param {ActionParam.PrimitiveType<"boolean">} [isInForce]
- * @param {ActionParam.PrimitiveType<"string">} jurisdictionCode
+ * @param {ActionParam.PrimitiveType<"string">} instrumentCode
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRatified]
+ * @param {ActionParam.PrimitiveType<"string">} jurisdictionName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} ratifiedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface ratifyJurisdictionInstrument extends ActionDefinition<ratifyJurisdictionInstrument.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ratifyJurisdictionInstrument';
-    description: 'Records a new jurisdiction instrument or updates its in-force status for a given jurisdiction.';
+    description: 'Marks a jurisdiction instrument as ratified, enabling actor manifests to be governed under its authority.';
     displayName: 'Ratify Jurisdiction Instrument';
     modifiedEntities: {
       JurisdictionInstrument: {

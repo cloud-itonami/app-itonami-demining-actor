@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CellPlan } from './CellPlan.js';
-import type { JurisdictionInstrument } from './JurisdictionInstrument.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,21 +18,23 @@ import type {
 export namespace HazardousAreaRecord {
   export type PropertyKeys =
     | 'areaCode'
+    | 'canonicalTargetId'
+    | 'clearedAt'
+    | 'contaminationType'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'estimatedMines'
     | 'executionMode'
     | 'governanceStatus'
-    | 'latitude'
-    | 'longitude'
-    | 'riskLevel'
-    | 'surveyedAt'
+    | 'isCleared'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly cellPlan: $SingleLinkAccessor<CellPlan>;
-    readonly governingInstruments: JurisdictionInstrument.ObjectSet;
   }
 
   export interface Props {
@@ -43,6 +44,24 @@ export namespace HazardousAreaRecord {
      *   display name: 'AreaCode'
      */
     readonly areaCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClearedAt'
+     */
+    readonly clearedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContaminationType'
+     */
+    readonly contaminationType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,6 +83,12 @@ export namespace HazardousAreaRecord {
     /**
      *   property status: active
      *
+     *   display name: 'EstimatedMines'
+     */
+    readonly estimatedMines: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -76,27 +101,21 @@ export namespace HazardousAreaRecord {
     /**
      *   property status: active
      *
-     *   display name: 'Latitude'
+     *   display name: 'IsCleared'
      */
-    readonly latitude: $PropType['double'] | undefined;
+    readonly isCleared: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Longitude'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly longitude: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RiskLevel'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly riskLevel: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SurveyedAt'
-     */
-    readonly surveyedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +158,7 @@ export interface HazardousAreaRecord extends $ObjectTypeDefinition {
     strictProps: HazardousAreaRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'HazardousAreaRecord';
-    description: 'A record describing a hazardous area identified during humanitarian mine action planning.';
+    description: 'A record documenting a hazardous area identified during mine action operations, including contamination type and clearance status.';
     displayName: 'Hazardous Area Record';
     icon: {
       type: 'blueprint';
@@ -148,14 +167,13 @@ export interface HazardousAreaRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       cellPlan: $ObjectMetadata.Link<CellPlan, false>;
-      governingInstruments: $ObjectMetadata.Link<JurisdictionInstrument, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,6 +185,24 @@ export interface HazardousAreaRecord extends $ObjectTypeDefinition {
        *   display name: 'AreaCode'
        */
       areaCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClearedAt'
+       */
+      clearedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContaminationType'
+       */
+      contaminationType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,6 +224,12 @@ export interface HazardousAreaRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EstimatedMines'
+       */
+      estimatedMines: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -200,27 +242,21 @@ export interface HazardousAreaRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Latitude'
+       *   display name: 'IsCleared'
        */
-      latitude: $PropertyDef<'double', 'nullable', 'single'>;
+      isCleared: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Longitude'
+       *   display name: 'OntologyVerificationState'
        */
-      longitude: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RiskLevel'
+       *   display name: 'RepositoryAnchorId'
        */
-      riskLevel: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SurveyedAt'
-       */
-      surveyedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

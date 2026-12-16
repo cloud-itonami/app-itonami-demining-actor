@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ActorManifest } from './ActorManifest.js';
 import type { GateAttestation } from './GateAttestation.js';
 import type { HazardousAreaRecord } from './HazardousAreaRecord.js';
 import type {
@@ -18,37 +19,46 @@ import type {
 
 export namespace CellPlan {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'cellId'
     | 'createdAt'
-    | 'effectDescriptionCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hazardousAreaCount'
-    | 'isExecutable'
-    | 'plannedAt'
+    | 'ontologyVerificationState'
+    | 'plannedAreaHectares'
     | 'planStatus'
+    | 'repositoryAnchorId'
+    | 'sweepSequence'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gateAttestations: $SingleLinkAccessor<GateAttestation>;
+    readonly actorManifest: $SingleLinkAccessor<ActorManifest>;
     readonly hazardousAreaRecords: HazardousAreaRecord.ObjectSet;
+    readonly requiredAttestations: GateAttestation.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EffectDescriptionCount'
+     *   display name: 'CellId'
      */
-    readonly effectDescriptionCount: $PropType['integer'] | undefined;
+    readonly cellId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +86,33 @@ export namespace CellPlan {
     /**
      *   property status: active
      *
-     *   display name: 'HazardousAreaCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly hazardousAreaCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsExecutable'
+     *   display name: 'PlannedAreaHectares'
      */
-    readonly isExecutable: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'PlannedAt'
-     */
-    readonly plannedAt: $PropType['timestamp'] | undefined;
+    readonly plannedAreaHectares: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PlanStatus'
      */
     readonly planStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SweepSequence'
+     */
+    readonly sweepSequence: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +155,7 @@ export interface CellPlan extends $ObjectTypeDefinition {
     strictProps: CellPlan.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CellPlan';
-    description: 'The pure planning output from murakumo.cljc cell-plan; a :blocked or :ready value containing :mst/put-record effect descriptions.';
+    description: 'A planning artifact describing the sweep sequence, clearance strategy, and effect descriptions for a mine action cell.';
     displayName: 'Cell Plan';
     icon: {
       type: 'blueprint';
@@ -148,14 +164,15 @@ export interface CellPlan extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gateAttestations: $ObjectMetadata.Link<GateAttestation, false>;
+      actorManifest: $ObjectMetadata.Link<ActorManifest, false>;
       hazardousAreaRecords: $ObjectMetadata.Link<HazardousAreaRecord, true>;
+      requiredAttestations: $ObjectMetadata.Link<GateAttestation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +181,21 @@ export interface CellPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EffectDescriptionCount'
+       *   display name: 'CellId'
        */
-      effectDescriptionCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      cellId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +223,33 @@ export interface CellPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HazardousAreaCount'
+       *   display name: 'OntologyVerificationState'
        */
-      hazardousAreaCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsExecutable'
+       *   display name: 'PlannedAreaHectares'
        */
-      isExecutable: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'PlannedAt'
-       */
-      plannedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      plannedAreaHectares: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PlanStatus'
        */
       planStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SweepSequence'
+       */
+      sweepSequence: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
